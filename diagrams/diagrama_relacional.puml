@@ -1,0 +1,94 @@
+@startuml diagrama_relacional
+
+' Configuración del diagrama
+!define Table(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define primary_key(x) <b>PK: x</b>
+!define foreign_key(x) <b>FK: x</b>
+!define unique(x) <u>x</u>
+skinparam linetype ortho
+
+title Diagrama Relacional de Base de Datos - springboot_demo
+
+' ==================== TABLAS ====================
+
+entity "categorias" as categorias {
+  primary_key(id): BIGINT AUTO_INCREMENT
+  --
+  unique(nombre): VARCHAR(100) NOT NULL
+  descripcion: VARCHAR(500)
+  presupuesto: DOUBLE NOT NULL
+  cantidad_productos: INT DEFAULT 0
+  fecha_creacion: DATETIME NOT NULL
+  --
+  Índices:
+  - idx_nombre
+  - idx_presupuesto
+  - idx_fecha_creacion
+}
+
+entity "productos" as productos {
+  primary_key(id): BIGINT AUTO_INCREMENT
+  --
+  nombre: VARCHAR(150) NOT NULL
+  precio: DOUBLE NOT NULL
+  stock: INT NOT NULL
+  fecha_creacion: DATETIME NOT NULL
+  foreign_key(categoria_id): BIGINT NOT NULL
+  --
+  Índices:
+  - idx_nombre
+  - idx_precio
+  - idx_stock
+  - idx_categoria
+  - idx_fecha_creacion
+}
+
+' ==================== RELACIONES ====================
+
+categorias ||--o{ productos : "tiene muchos"
+
+note right of categorias
+  **Categoría de Productos**
+  
+  Tipos de datos requeridos:
+  ✓ String: nombre, descripcion
+  ✓ Double: presupuesto
+  ✓ Integer: cantidad_productos
+  ✓ DateTime: fecha_creacion
+  
+  Restricciones:
+  - nombre es UNIQUE
+  - presupuesto NOT NULL
+end note
+
+note left of productos
+  **Productos del Sistema**
+  
+  Tipos de datos requeridos:
+  ✓ String: nombre
+  ✓ Double: precio
+  ✓ Integer: stock
+  ✓ DateTime: fecha_creacion
+  
+  Restricciones:
+  - categoria_id NOT NULL
+  - FK con ON DELETE CASCADE
+  
+  Relación: ManyToOne con categorias
+  (Muchos productos pertenecen a 
+  una categoría)
+end note
+
+note bottom of productos
+  **Cardinalidad:**
+  - Una categoría puede tener 0 o muchos productos (1:N)
+  - Un producto pertenece a exactamente una categoría (N:1)
+  
+  **Integridad Referencial:**
+  - ON DELETE CASCADE: Si se elimina una categoría,
+    se eliminan todos sus productos
+  - ON UPDATE CASCADE: Si se actualiza el ID de una
+    categoría, se actualiza en productos
+end note
+
+@enduml

@@ -1,0 +1,169 @@
+@startuml diagrama_clases
+
+' Configuración del diagrama
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam packageStyle rectangle
+
+title Diagrama de Clases - Sistema de Gestión de Productos
+
+' ==================== ENTIDADES ====================
+
+package "Entity Layer" {
+    
+    class Categoria {
+        - id: Long
+        - nombre: String
+        - descripcion: String
+        - presupuesto: Double
+        - cantidadProductos: Integer
+        - fechaCreacion: LocalDateTime
+        - productos: List<Producto>
+        --
+        + onCreate(): void
+        + addProducto(Producto): void
+        + removeProducto(Producto): void
+        + getters/setters()
+    }
+    
+    class Producto {
+        - id: Long
+        - nombre: String
+        - precio: Double
+        - stock: Integer
+        - fechaCreacion: LocalDateTime
+        - categoria: Categoria
+        --
+        + onCreate(): void
+        + getters/setters()
+    }
+}
+
+' ==================== REPOSITORIOS ====================
+
+package "Repository Layer" {
+    
+    interface CategoriaRepository {
+        + findByNombre(String): Optional<Categoria>
+        + findByPresupuestoGreaterThan(Double): List<Categoria>
+        + findByCantidadProductos(Integer): List<Categoria>
+        + existsByNombre(String): boolean
+    }
+    
+    interface ProductoRepository {
+        + findByNombre(String): Optional<Producto>
+        + findByPrecioBetween(Double, Double): List<Producto>
+        + findByCategoriaId(Long): List<Producto>
+        + findByStockLessThan(Integer): List<Producto>
+        + findByNombreContainingIgnoreCase(String): List<Producto>
+    }
+}
+
+' ==================== SERVICIOS ====================
+
+package "Service Layer" {
+    
+    class CategoriaService {
+        - categoriaRepository: CategoriaRepository
+        --
+        + crearCategoria(Categoria): Categoria
+        + obtenerTodasCategorias(): List<Categoria>
+        + obtenerCategoriaPorId(Long): Optional<Categoria>
+        + actualizarCategoria(Long, Categoria): Categoria
+        + eliminarCategoria(Long): void
+        + buscarPorNombre(String): Optional<Categoria>
+        + buscarPorPresupuestoMayorA(Double): List<Categoria>
+        + existeCategoria(Long): boolean
+    }
+    
+    class ProductoService {
+        - productoRepository: ProductoRepository
+        - categoriaRepository: CategoriaRepository
+        --
+        + crearProducto(Producto): Producto
+        + obtenerTodosProductos(): List<Producto>
+        + obtenerProductoPorId(Long): Optional<Producto>
+        + actualizarProducto(Long, Producto): Producto
+        + eliminarProducto(Long): void
+        + buscarPorNombre(String): Optional<Producto>
+        + buscarPorRangoPrecio(Double, Double): List<Producto>
+        + buscarPorCategoria(Long): List<Producto>
+        + buscarPorStockBajo(Integer): List<Producto>
+        + buscarPorTexto(String): List<Producto>
+    }
+}
+
+' ==================== CONTROLADORES ====================
+
+package "Controller Layer" {
+    
+    class CategoriaController {
+        - categoriaService: CategoriaService
+        --
+        + crearCategoria(Categoria): ResponseEntity
+        + obtenerTodasCategorias(): ResponseEntity
+        + obtenerCategoriaPorId(Long): ResponseEntity
+        + actualizarCategoria(Long, Categoria): ResponseEntity
+        + eliminarCategoria(Long): ResponseEntity
+        + buscarPorNombre(String): ResponseEntity
+        + buscarPorPresupuestoMayor(Double): ResponseEntity
+    }
+    
+    class ProductoController {
+        - productoService: ProductoService
+        --
+        + crearProducto(Producto): ResponseEntity
+        + obtenerTodosProductos(): ResponseEntity
+        + obtenerProductoPorId(Long): ResponseEntity
+        + actualizarProducto(Long, Producto): ResponseEntity
+        + eliminarProducto(Long): ResponseEntity
+        + buscarPorNombre(String): ResponseEntity
+        + buscarPorRangoPrecio(Double, Double): ResponseEntity
+        + buscarPorCategoria(Long): ResponseEntity
+        + buscarPorStockBajo(Integer): ResponseEntity
+        + buscarPorTexto(String): ResponseEntity
+    }
+}
+
+' ==================== RELACIONES ====================
+
+' Relación entre entidades
+Categoria "1" -- "0..*" Producto : contiene >
+
+' Relaciones de repositorios con entidades
+CategoriaRepository ..> Categoria : gestiona
+ProductoRepository ..> Producto : gestiona
+
+' Relaciones de servicios con repositorios
+CategoriaService --> CategoriaRepository : usa
+ProductoService --> ProductoRepository : usa
+ProductoService --> CategoriaRepository : usa
+
+' Relaciones de servicios con entidades
+CategoriaService ..> Categoria : maneja
+ProductoService ..> Producto : maneja
+
+' Relaciones de controladores con servicios
+CategoriaController --> CategoriaService : usa
+ProductoController --> ProductoService : usa
+
+' Notas
+note right of Categoria
+  Tipos de datos:
+  - String (nombre, descripcion)
+  - Double (presupuesto)
+  - Integer (cantidadProductos)
+  - DateTime (fechaCreacion)
+end note
+
+note right of Producto
+  Tipos de datos:
+  - String (nombre)
+  - Double (precio)
+  - Integer (stock)
+  - DateTime (fechaCreacion)
+  
+  Relación: ManyToOne con Categoria
+end note
+
+@enduml
